@@ -61,13 +61,9 @@ public class ArticleService : IArticleService
     {
         using var activity = _activitySource.StartActivity("GetArticleByDate");
 
-        var articles = await _repository.GetByDateAsync(continent, publicationDate, ct);
+        var article = await _repository.GetRandomByDateAsync(continent, publicationDate, ct);
 
-        if (articles.Count == 0) return null;
-
-        var article = articles[Random.Shared.Next(articles.Count)];
-
-        return article.ToResponse();
+        return article?.ToResponse();
     }
 
     public async Task<ArticleOperationResult> UpdateArticleAsync(Continent continent, Guid id, UpdateArticleRequest request, CancellationToken ct)
@@ -112,6 +108,8 @@ public class ArticleService : IArticleService
         if (article is null) return ArticleOperationResult.NotFound;
 
         await _repository.DeleteAsync(continent, article, ct);
+
+        if (continent == Continent.Global) await _cache.RemoveAsync(article.PublicId, ct);
 
         return ArticleOperationResult.Success;
     }

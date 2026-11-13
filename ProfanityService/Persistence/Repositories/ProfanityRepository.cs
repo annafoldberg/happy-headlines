@@ -12,7 +12,7 @@ public class ProfanityRepository : IProfanityRepository
         _context = context;
     }
 
-    public async Task<IReadOnlyCollection<string>> GetAllTermsAsync(CancellationToken ct)
+    public async Task<IReadOnlyCollection<string>> GetTermsAsync(CancellationToken ct)
     {
         return await _context.Profanities
             .AsNoTracking()

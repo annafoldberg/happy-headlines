@@ -1,3 +1,4 @@
+using FeatureHubSDK;
 using Microsoft.AspNetCore.Mvc;
 using NewsletterService.Contracts;
 using NewsletterService.Services;
@@ -9,10 +10,12 @@ namespace NewsletterService.Controllers;
 public class NewslettersController : ControllerBase
 {
     private readonly INewsletterService _service;
+    private readonly IClientContext _featureHub;
 
-    public NewslettersController(INewsletterService service)
+    public NewslettersController(INewsletterService service, IClientContext featureHub)
     {
         _service = service;
+        _featureHub = featureHub;
     }
 
     [HttpGet("{continent}/daily")]
@@ -27,17 +30,13 @@ public class NewslettersController : ControllerBase
     }
 
     [HttpGet("subscribers")]
-
     public async Task<IActionResult> GetSubscribers(CancellationToken ct)
     {
-        try
-        {
-            var subscribers = await _service.GetSubscribersAsync(ct);
-            return Ok(subscribers);
-        }
-        catch (HttpRequestException)
-        {
-            return StatusCode(StatusCodes.Status503ServiceUnavailable, "SubscriberService is unavailable.");
-        }
+        if (!_featureHub["SubscriberServiceEnabled"].IsEnabled)
+            return NotFound();
+
+        var subscribers = await _service.GetSubscribersAsync(ct);
+
+        return Ok(subscribers);
     }
 }

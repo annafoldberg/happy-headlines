@@ -16,7 +16,7 @@ WORKDIR /src/CommentService
 RUN dotnet publish -c Release -o /out
 
 # Runtime stage
-FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:a04d1c1d2d26119049494057d80ea6cda25bbd8aef7c444a1fc1ef874fd3955b
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled
 WORKDIR /app
 COPY --from=build /out .
 ENTRYPOINT ["dotnet", "CommentService.dll"]

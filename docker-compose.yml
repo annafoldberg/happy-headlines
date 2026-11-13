@@ -37,8 +37,6 @@ services:
     image: grafana/grafana:latest
     ports:
       - "3000:3000"
-    depends_on:
-      - prometheus
 
   article-cache:
     image: redis:8-alpine
@@ -89,9 +87,6 @@ services:
       RabbitMQ__Password: happy-headlines
       FeatureHub__EdgeUrl: http://featurehub:8085
       FeatureHub__SdkKey: ${FEATUREHUB_SDK_KEY}
-    depends_on:
-      subscriber-database:
-        condition: service_healthy
 
   publisher-service:
     image: publisher-service:latest
@@ -120,6 +115,8 @@ services:
       RabbitMQ__Port: 5672
       RabbitMQ__User: happy-headlines
       RabbitMQ__Password: happy-headlines
+      FeatureHub__EdgeUrl: http://featurehub:8085
+      FeatureHub__SdkKey: ${FEATUREHUB_SDK_KEY}
 
   draft-service:
     image: draft-service:latest
@@ -133,9 +130,6 @@ services:
       DraftDatabase__Name: drafts
       DraftDatabase__User: happy-headlines
       DraftDatabase__Password: happy-headlines
-    depends_on:
-      draft-database:
-        condition: service_healthy
 
   profanity-service:
     image: profanity-service:latest
@@ -147,9 +141,6 @@ services:
       ProfanityDatabase__Name: profanities
       ProfanityDatabase__User: happy-headlines
       ProfanityDatabase__Password: happy-headlines
-    depends_on:
-      profanity-database:
-        condition: service_healthy
 
   comment-service:
     image: comment-service:latest
@@ -166,9 +157,6 @@ services:
       CommentDatabase__Name: comments
       CommentDatabase__User: happy-headlines
       CommentDatabase__Password: happy-headlines
-    depends_on:
-      comment-database:
-        condition: service_healthy
 
   article-service:
     image: article-service:latest

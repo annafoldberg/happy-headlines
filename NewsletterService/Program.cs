@@ -1,6 +1,7 @@
 using Messaging.RabbitMQ;
 using Monitoring;
 using NewsletterService.Clients;
+using NewsletterService.ReleaseToggles;
 using NewsletterService.Services;
 using NewsletterService.Workers;
 using System.Text.Json.Serialization;
@@ -13,6 +14,7 @@ builder.Services.AddHostedService<ArticlePublishedWorker>();
 builder.Services.AddHostedService<SubscriberCreatedWorker>();
 builder.Services.AddMessaging(builder.Configuration);
 builder.Services.AddMonitoring(builder.Configuration, builder.Environment);
+await builder.Services.AddFeatureHubAsync(builder.Configuration);
 
 builder.Services
     .AddControllers()

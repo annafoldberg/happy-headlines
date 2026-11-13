@@ -38,14 +38,6 @@ public class NewsletterService : INewsletterService
 
     public async Task<IReadOnlyList<SubscriberResponse>> GetSubscribersAsync(CancellationToken ct)
     {
-        try
-        {
-            return await _subscriberClient.GetSubscribersAsync(ct);
-        }
-        catch (HttpRequestException ex)
-        {
-            _logger.LogWarning(ex, "SubscriberService is unavailable.");
-            throw;
-        }
+        return await _subscriberClient.GetSubscribersAsync(ct);
     }
 }

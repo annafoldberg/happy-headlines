@@ -21,12 +21,17 @@ public class CommentRepository : ICommentRepository
 
     public async Task<IReadOnlyList<Comment>> GetByArticleIdAsync(Guid articleId, CancellationToken ct)
     {
-        return await _context.Comments.Where(c => c.ArticleId == articleId).ToListAsync(ct);
+        return await _context.Comments
+            .AsNoTracking()
+            .Where(c => c.ArticleId == articleId)
+            .ToListAsync(ct);
     }
 
     public async Task<Comment?> GetByPublicIdAsync(Guid id, CancellationToken ct)
     {
-        return await _context.Comments.FirstOrDefaultAsync(c => c.PublicId == id, ct);
+        return await _context.Comments
+            .AsNoTracking()
+            .FirstOrDefaultAsync(c => c.PublicId == id, ct);
     }
 
     public async Task UpdateAsync(Comment comment, CancellationToken ct)

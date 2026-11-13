@@ -1,28 +1,26 @@
 using System.Text.RegularExpressions;
+using ProfanityService.Caching;
 using ProfanityService.Contracts;
-using ProfanityService.Persistence.Repositories;
 
 namespace ProfanityService.Services;
 
 public class ProfanityFilterService : IProfanityFilterService
 {
-    private readonly IProfanityRepository _repository;
+    private readonly IProfanityCache _cache;
 
-    public ProfanityFilterService(IProfanityRepository repository)
+    public ProfanityFilterService(IProfanityCache cache)
     {
-        _repository = repository;
+        _cache = cache;
     }
 
     public async Task<FilterContentResponse> FilterContentAsync(FilterContentRequest request, CancellationToken ct)
     {
-        var profanities = await _repository.GetAllTermsAsync(ct);
-
-        var profanitySet = profanities.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var profanities = await _cache.GetTermsAsync(ct);
         
         var filteredContent = Regex.Replace(
             request.Content,
             @"\b[\p{L}']+\b",
-            match => profanitySet.Contains(match.Value)
+            match => profanities.Contains(match.Value)
                 ? new string('*', match.Value.Length)
                 : match.Value);
 

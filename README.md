@@ -5,26 +5,24 @@
 ### C4 Diagrams
 > Note: In the project description, it's specified that users can also share articles, however no part of the system indicates that anything related to that should be implemented. Therefore, I have left this out of the diagrams.
 
-#### System Context Diagram
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/figures/revised-context-diagram-dark.png">
-  <img alt="Revised C4 system context diagram for Happy Headlines system" src="./docs/figures/revised-context-diagram-light.png" width="50%">
-</picture>
-
-<br><br>
-
 #### Container Diagram
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/figures/revised-container-diagram-dark.png">
-  <img alt="Revised C4 container diagram for Happy Headlines system" src="./docs/figures/revised-container-diagram-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/figures/container-diagram-dark.png">
+  <img alt="C4 container diagram for Happy Headlines system" src="./docs/figures/container-diagram-light.png">
 </picture>
 
 ### Article Management
 Management and storage of published articles.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/figures/article-management-container-view-dark.png">
-  <img alt="Container view" src="./docs/figures/article-management-container-view-light.png" width="180">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/figures/article-management-container-diagram-dark.png">
+  <img alt="Container view" src="./docs/figures/article-management-container-diagram-light.png" width="300">
+</picture>
+
+##### Component Diagram
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/figures/article-service-component-diagram-dark.png">
+  <img alt="Component diagram" src="./docs/figures/article-service-component-diagram-light.png" >
 </picture>
 
 ##### Scaling
@@ -162,8 +160,8 @@ Stores published articles. Contains `articles` table.
 Management, storage, and profanity filtering of comments.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/figures/comment-management-container-view-dark.png">
-  <img alt="Container view" src="./docs/figures/comment-management-container-view-light.png" width="450">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/figures/comment-management-container-diagram-dark.png">
+  <img alt="Container view" src="./docs/figures/comment-management-container-diagram-light.png" width="550">
 </picture>
 
 ##### Fault Isolation between Services
@@ -347,8 +345,8 @@ Service names identify the source of traces.
 Management and storage of drafts.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/figures/draft-management-container-view-dark.png">
-  <img alt="Container view" src="./docs/figures/draft-management-container-view-light.png" width="200">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/figures/draft-management-container-digram-dark.png">
+  <img alt="Container view" src="./docs/figures/draft-management-container-diagram-light.png" width="500">
 </picture>
 
 ##### Monitoring Plan
@@ -470,8 +468,8 @@ Shared library. Uses RabbitMQ to provide reusable functionality for asynchronous
 Publication, distribution, storage, and newsletter retrieval of published articles.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/figures/publication-container-view-dark.png">
-  <img alt="Container view" src="./docs/figures/publication-container-view-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/figures/publication-container-diagram-dark.png">
+  <img alt="Container view" src="./docs/figures/publication-container-diagram-light.png">
 </picture>
 
 ##### Distributed Tracing Plan
@@ -667,8 +665,8 @@ The `ArticlePublished` event contains:
 
 ### Caching
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/figures/cache-container-view-dark.png">
-  <img alt="Container view" src="./docs/figures/cache-container-view-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/figures/cache-container-diagram-dark.png">
+  <img alt="Container view" src="./docs/figures/cache-container-diagram-light.png">
 </picture>
 <br><br><br>
 
@@ -752,8 +750,8 @@ Cache-on-miss approach. The cache stores comments for up to 30 recently accessed
 Management and storage of newsletter subscribers, including asynchronous notification of new subscriptions.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/figures/subscription-management-container-view-dark.png">
-  <img alt="Container view" src="./docs/figures/subscription-management-container-view-light.png" width="180">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/figures/subscription-management-container-diagram-dark.png">
+  <img alt="Container view" src="./docs/figures/subscription-management-container-diagram-light.png" width="500" >
 </picture>
 
 ##### Fault Isolation and Release Toggle
@@ -832,6 +830,13 @@ A `409 Conflict` response contains the message:
 A subscriber with this email already exists.
 ```
 
+<!-- ##### Internal Flow
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/figures/subscriber-service-flow-dark.png">
+  <img alt="Subscriber flow" src="./docs/figures/subscriber-service-flow-light.png">
+</picture> -->
+
+
 #### SubscriberDatabase
 Stores subscribers. Contains `subscribers` table.
 
@@ -863,13 +868,13 @@ Extended to retrieve subscribers from SubscriberService through HTTP and consume
 ##### API Endpoints
 | Method | Endpoint | Description | Request Body | Responses |
 |---|---|---|---|---|
-| `GET` | `/Newsletters/subscribers` | Retrieve subscribers from SubscriberService | — | 200, 503 |
+| `GET` | `/Newsletters/subscribers` | Retrieve subscribers from SubscriberService | — | 200, 404 |
 
 ##### HTTP Responses
 | Status | Description |
 |---|---|
 | 200 OK | Subscribers retrieved successfully |
-| 503 Service Unavailable | SubscriberService is unavailable |
+| 404 Not Found | SubscriberService is disabled |
 
 ##### Response Bodies
 
@@ -894,13 +899,357 @@ Example:
 ]
 ```
 
-A `503 Service Unavailable` response contains the message:
-```text
-SubscriberService is unavailable.
-```
-
 ##### Welcome Emails
 NewsletterService consumes `SubscriberCreated` events and simulates sending welcome emails through logging.
+
+<!-- ##### Internal Flows
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/figures/newsletter-service-flow-dark-2.png">
+  <img alt="Newsletter flow controller" src="./docs/figures/newsletter-service-flow-light-2.png">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/figures/newsletter-service-flow-rabbitmq-dark-2.png">
+  <img alt="Newsletter flow message queue" src="./docs/figures/newsletter-service-flow-rabbitmq-light-2.png">
+</picture> -->
+
+### Sustainability: Green Architecture Framework Tactics
+
+#### Avoid Unnecessary Resources
+
+##### Reduce Bundle Size
+A .dockerignore file has been added to exclude unnecessary files from the Docker build context in order to reduce the amount of data transferred during builds.  
+
+For SubscriberService, the build context size was reduced as follows:  
+Build context before: 296.19 kB  
+Build context after: 3.26 kB  
+
+This is a 98.9% reduction in transferred build context.  
+
+The Docker image size, however, has changed only by 47 bytes, equal to 0.00005%:  
+Before: 96.991119 MB  
+After: 96.991072 MB  
+
+Therefore, the runtime image for each project was optimized by replacing the standard ASP.NET Core image with a smaller chiseled image.
+
+Before:
+```bash
+FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:a04d1c1d2d26119049494057d80ea6cda25bbd8aef7c444a1fc1ef874fd3955b
+```
+
+After:
+```bash
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled
+```
+
+For SubscriberService, this reduced the Docker image size by an additional 39.89 MB, equal to 41.13%:  
+Before: 96.991072 MB  
+After: 57.098069 MB
+
+These optimizations reduce the amount of data transferred during builds and deployments, as well as the storage required for Docker images.
+
+##### Reduce Network Package Size
+ArticleService contains functionality to retrieve a random article published on a specified date. Previously, the repository retrieved all articles published on that date, after which the service randomly selected one of them. This could result in retrieving a large number of articles unnecessarily, increasing the amount of data transferred between ArticleDatabase and ArticleService.
+
+Previously, the repository method was implemented as follows:
+```csharp
+public async Task<IReadOnlyList<Article>> GetByDateAsync(Continent continent, DateOnly publicationDate, CancellationToken ct)
+{
+    await using var context = _contextFactory.Create(continent);
+
+    var start = publicationDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+
+    var end = start.AddDays(1);
+
+    return await context.Articles
+        .Where(a =>
+            a.PublicationTimestampUtc >= start && 
+            a.PublicationTimestampUtc < end)
+        .ToListAsync(ct);
+}
+```
+
+The service then selected one random article from the retrieved collection:
+```csharp
+public async Task<ArticleResponse?> GetArticleByDateAsync(Continent continent, DateOnly publicationDate, CancellationToken ct)
+{
+    using var activity = _activitySource.StartActivity("GetArticleByDate");
+
+    var articles = await _repository.GetByDateAsync(continent, publicationDate, ct);
+
+    if (articles.Count == 0) return null;
+
+    var article = articles[Random.Shared.Next(articles.Count)];
+
+    return article.ToResponse();
+}
+```
+
+This has been optimized by moving the random selection into the database query, so only one article is retrieved and transferred to ArticleService:
+```csharp
+public async Task<Article?> GetRandomByDateAsync(Continent continent, DateOnly publicationDate, CancellationToken ct)
+{
+    await using var context = _contextFactory.Create(continent);
+
+    var start = publicationDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+
+    var end = start.AddDays(1);
+
+    return await context.Articles
+        .AsNoTracking()
+        .Where(a =>
+            a.PublicationTimestampUtc >= start && 
+            a.PublicationTimestampUtc < end)
+        .OrderBy(a => EF.Functions.Random())
+        .FirstOrDefaultAsync(ct);
+}
+```
+
+The service method has consequently been simplified:
+```csharp
+public async Task<ArticleResponse?> GetArticleByDateAsync(Continent continent, DateOnly publicationDate, CancellationToken ct)
+{
+    using var activity = _activitySource.StartActivity("GetArticleByDate");
+
+    var article = await _repository.GetRandomByDateAsync(continent, publicationDate, ct);
+
+    return article?.ToResponse();
+}
+```
+
+The original and optimized queries were compared using PostgreSQL's `EXPLAIN (ANALYZE, BUFFERS)` and `pg_column_size()`, with 110 articles published on the specified date.
+
+| Measurement | Before | After |
+|---|---|---|
+| Articles returned | 110 | 1 |
+| Approximate data size | 12,952 bytes | 117 bytes |
+| Median execution time | 0.147 ms | 0.448 ms |
+| Shared buffer hits | 4 | 4 |
+
+The median execution times were calculated from six executions of each query, excluding the first execution as a warm-up.
+
+The optimization reduced the approximate amount of returned data from 12,952 bytes to 117 bytes, equal to a 99.1% reduction.
+
+However, the median database execution time increased from 0.147 ms to 0.448 ms since PostgreSQL still processes the matching articles and additionally performs the random selection.
+
+The data sizes represent approximate row sizes rather than actual network traffic, and the measurements were performed on a relatively small dataset.
+
+#### Utilize an Efficient Technology
+
+###### Use Efficient Databases
+> Note: The GAF description of this tactic focuses more on the database technology itself, whereas this optimization concerns how EF Core handles the data retrieved from the database.
+
+Usage of AsNoTracking() has been introduced for read-only operations in repository methods. This prevents EF Core from tracking entities that will not be modified, reducing unnecessary memory usage and processing overhead.
+
+Updated repository methods include:
+1. ArticleRepository:
+  - GetRecentAsync
+  - GetByPublicIdAsync
+  - GetRandomByDateAsync
+2. CommentRepository:
+  - GetByArticleIdAsync
+  - GetByPublicIdAsync
+3. DraftRepository:
+  - GetByPublicIdAsync
+4. ProfanityRepository:
+  - GetAllTermsAsync
+5. SubscriberRepository:
+  - GetByPublicIdAsync
+  - GetSubscribersAsync
+
+The performance impact of `AsNoTracking()` was evaluated using `SubscriberRepository.GetSubscribersAsync()`, retrieving 100 subscribers.
+
+| Measurement | Before | After |
+|---|---|---|
+| Subscribers retrieved | 100 | 100 |
+| Median execution time | 1.942 ms | 1.448 ms |
+
+The median execution times were calculated from nine executions of each version, excluding the first execution as a warm-up.
+
+The optimization reduced the median execution time by approximately 25.4%.
+
+However, the measurements were performed on a relatively small dataset, and the execution times varied between runs.
+
+##### Use Efficient Algorithms
+Previously, `ArticleCacheRefreshWorker` retrieved all global articles published within the last 14 days every 5 minutes, regardless of whether they had changed, even though cached articles do not expire until 14 days after publication. This resulted in unnecessary database retrievals and Redis writes.
+
+The repository method was originally implemented as follows:
+```csharp
+public async Task<IReadOnlyList<Article>> GetRecentAsync(Continent continent, DateTime fromUtc, CancellationToken ct)
+{
+    await using var context = _contextFactory.Create(continent);
+
+    return await context.Articles
+        .AsNoTracking()
+        .Where(a => a.PublicationTimestampUtc >= fromUtc)
+        .ToListAsync(ct);
+}
+```
+
+It has been optimized to retrieve only articles published or updated since the previous refresh, while still restricting results to articles published within the last 14 days:
+```csharp
+    public async Task<IReadOnlyList<Article>> GetRecentAsync(
+        Continent continent,
+        DateTime fromUtc,
+        DateTime updatedSinceUtc,
+        CancellationToken ct)
+    {
+        await using var context = _contextFactory.Create(continent);
+
+        return await context.Articles
+            .AsNoTracking()
+            .Where(a =>
+                a.PublicationTimestampUtc >= fromUtc &&
+                (a.PublicationTimestampUtc >= updatedSinceUtc ||
+                 a.LastUpdatedTimestampUtc >= updatedSinceUtc))
+            .ToListAsync(ct);
+    }
+```
+
+Previously, `ArticleCacheRefreshWorker` refreshed all retrieved articles:
+```csharp
+    protected override async Task ExecuteAsync(CancellationToken ct)
+    {
+        while (!ct.IsCancellationRequested)
+        {
+            using var scope = _scopeFactory.CreateScope();
+
+            var repository = scope.ServiceProvider.GetRequiredService<IArticleRepository>();
+            var cache = scope.ServiceProvider.GetRequiredService<IArticleCache>();
+
+            var fromUtc = DateTime.UtcNow.AddDays(-14);
+
+            var articles = await repository.GetRecentAsync(Continent.Global, fromUtc, ct);
+
+            foreach (var article in articles) await cache.SetAsync(article, ct);
+
+            await Task.Delay(TimeSpan.FromMinutes(5), ct);
+        }
+    }
+```
+
+The worker now tracks the previous refresh time and uses it to retrieve only new or updated articles:
+```csharp
+    protected override async Task ExecuteAsync(CancellationToken ct)
+    {
+        DateTime? lastRefreshUtc = null;
+
+        while (!ct.IsCancellationRequested)
+        {
+            var now = DateTime.UtcNow;
+
+            using var scope = _scopeFactory.CreateScope();
+
+            var repository = scope.ServiceProvider.GetRequiredService<IArticleRepository>();
+            var cache = scope.ServiceProvider.GetRequiredService<IArticleCache>();
+
+            var fromUtc = DateTime.UtcNow.AddDays(-14);
+            var updatedSinceUtc = lastRefreshUtc ?? fromUtc;
+
+            var articles = await repository.GetRecentAsync(Continent.Global, fromUtc, updatedSinceUtc, ct);
+
+            foreach (var article in articles) await cache.SetAsync(article, ct);
+
+            lastRefreshUtc = now;
+
+            await Task.Delay(TimeSpan.FromMinutes(5), ct);
+        }
+    }
+```
+
+The first refresh still retrieves all relevant articles, while subsequent refreshes retrieve only newly published or updated articles. This reduces entity materialization and unnecessary data transfer, which also aligns with the GAF tactic `Avoid Unnecessary Resources: Reduce Network Package Size`.
+
+#### Fetch Data from the Proximity: Cache Data Closer to the User
+Introduces an in-memory cache for ProfanityService, which is used by CommentService when processing comments. Previously, every filtering request retrieved all profanity terms from the database and created a new HashSet for comparison. By using IMemoryCache, the profanity terms are instead stored directly in the application's memory, avoiding repeated database queries and network communication between ProfanityService and ProfanityDatabase.
+
+Previously, ProfanityFilterService retrieved all profanity terms from the database for every filtering request:
+```csharp
+public class ProfanityFilterService : IProfanityFilterService
+{
+    private readonly IProfanityRepository _repository;
+
+    public ProfanityFilterService(IProfanityRepository repository)
+    {
+        _repository = repository;
+    }
+
+    public async Task<FilterContentResponse> FilterContentAsync(FilterContentRequest request, CancellationToken ct)
+    {
+        var profanities = await _repository.GetAllTermsAsync(ct);
+
+        var profanitySet = profanities.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        
+        var filteredContent = Regex.Replace(
+            request.Content,
+            @"\b[\p{L}']+\b",
+            match => profanitySet.Contains(match.Value)
+                ? new string('*', match.Value.Length)
+                : match.Value);
+
+        return new FilterContentResponse { Content = filteredContent };
+    }
+}
+```
+
+Now, ProfanityFilterService retrieves the profanity terms through ProfanityCache:
+```csharp
+public class ProfanityFilterService : IProfanityFilterService
+{
+    private readonly IProfanityCache _cache;
+
+    public ProfanityFilterService(IProfanityCache cache)
+    {
+        _cache = cache;
+    }
+
+    public async Task<FilterContentResponse> FilterContentAsync(FilterContentRequest request, CancellationToken ct)
+    {
+        var profanities = await _cache.GetTermsAsync(ct);
+        
+        var filteredContent = Regex.Replace(
+            request.Content,
+            @"\b[\p{L}']+\b",
+            match => profanities.Contains(match.Value)
+                ? new string('*', match.Value.Length)
+                : match.Value);
+
+        return new FilterContentResponse { Content = filteredContent };
+    }
+}
+```
+
+The new ProfanityCache retrieves the terms from the database when they are not already cached and stores them in memory for subsequent requests:
+```csharp
+namespace ProfanityService.Caching;
+
+public class ProfanityCache : IProfanityCache
+{
+    private const string CacheKey = "profanities";
+
+    private readonly IMemoryCache _cache;
+    private readonly IProfanityRepository _repository;
+
+    public ProfanityCache(IMemoryCache cache, IProfanityRepository repository)
+    {
+        _cache = cache;
+        _repository = repository;
+    }
+
+    public async Task<HashSet<string>> GetTermsAsync(CancellationToken ct)
+    {
+        return (await _cache.GetOrCreateAsync(CacheKey, async entry =>
+        {
+            var profanities = await _repository.GetTermsAsync(ct);
+
+            return profanities.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        }))!;
+    }
+}
+```
+
+The profanity dictionary is cached without an expiration because its contents rarely change. When the database is updated, ProfanityService must be restarted to reload the dictionary. This is considered acceptable because updating the profanity terms is treated as an occasional maintenance task rather than a regular operation.
+
+By caching the profanity dictionary directly in ProfanityService’s memory, the data is stored closer to where it is processed. This avoids repeated database queries and network communication, reducing the resources required for filtering comments.
 
 ## CI/CD Pipeline
 The CI/CD pipelines follow the same workflow to automatically build and publish versioned Docker images to GitHub Container Registry.
@@ -924,10 +1273,22 @@ CI/CD pipelines exist for:
 > Run the following commands from the project root
 
 ### Configuration
-> Configure the SubscriberServiceEnabled release toggle in FeatureHub and use its SDK key to connect SubscriberService.
+> Configure the SubscriberServiceEnabled release toggle in FeatureHub and use its SDK key to connect SubscriberService and NewsletterService.
+
+Copy `.env.tpl` to `.env`:
+```bash
+cp .env.tpl .env
+```
+
+Replace the placeholder value with the FeatureHub SDK key.
+
+### Export Configuration
+> Export the environment variables for Docker Swarm deployment.
 
 ```bash
-export FEATUREHUB_SDK_KEY="<featurehub-sdk-key>"
+set -a
+source .env
+set +a
 ```
 
 ### Build Service Images
@@ -1003,9 +1364,12 @@ docker stack rm happy-headlines
 ```
 
 ### Delete Persistent Volumes
+> Warning: Deleting persistent volumes permanently removes their stored data.
+
+The following command deletes the persistent volumes used by the databases, RabbitMQ, and Seq, including database records, queued messages, and stored logs.
+
 ```bash
 docker volume rm \
-  happy-headlines_featurehub-h2-data \
   happy-headlines_seq-data \
   happy-headlines_rabbitmq-data \
   happy-headlines_subscriber-database-data \
@@ -1020,6 +1384,13 @@ docker volume rm \
   happy-headlines_article-database-oceania-data \
   happy-headlines_article-database-south-america-data \
   happy-headlines_article-database-global-data 
+```
+
+FeatureHub configuration is stored separately. Deleting its persistent volume removes all configured applications, environments, feature flags, and service accounts.
+
+```bash
+docker volume rm \
+  happy-headlines_featurehub-h2-data
 ```
 
 ### Leave Docker Swarm

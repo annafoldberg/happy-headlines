@@ -23,6 +23,23 @@ public static class ClientExtensions
 
                 client.BaseAddress = new Uri(options.BaseUrl);
             });
+
+        services
+            .AddOptions<SubscriberClientOptions>()
+            .Bind(configuration.GetSection(SubscriberClientOptions.SectionName))
+            .Validate(options =>
+                !string.IsNullOrWhiteSpace(options.BaseUrl),
+                "Subscriber client configuration is incomplete.")
+            .ValidateOnStart();
+
+        services.AddHttpClient<ISubscriberClient, SubscriberClient>(
+            (sp, client) =>
+            {
+                var options = sp
+                    .GetRequiredService<IOptions<SubscriberClientOptions>>()
+                    .Value;
+                client.BaseAddress = new Uri(options.BaseUrl);
+            });
             
         return services;
     }

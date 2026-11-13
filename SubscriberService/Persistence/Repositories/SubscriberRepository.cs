@@ -38,12 +38,15 @@ public class SubscriberRepository : ISubscriberRepository
     public async Task<Subscriber?> GetByPublicIdAsync(Guid id, CancellationToken ct)
     {
         return await _context.Subscribers
+            .AsNoTracking()
             .FirstOrDefaultAsync(subscriber => subscriber.PublicId == id, ct);
     }
 
     public async Task<IReadOnlyList<Subscriber>> GetSubscribersAsync(CancellationToken ct)
     {
-        return await _context.Subscribers.ToListAsync(ct);
+        return await _context.Subscribers
+            .AsNoTracking()
+            .ToListAsync(ct);
     }
 
     public async Task DeleteAsync(Subscriber subscriber, CancellationToken ct)

@@ -21,7 +21,9 @@ public class DraftRepository : IDraftRepository
 
     public async Task<Draft?> GetByPublicIdAsync(Guid id, CancellationToken ct)
     {
-        return await _context.Drafts.FirstOrDefaultAsync(d => d.PublicId == id, ct);
+        return await _context.Drafts
+            .AsNoTracking()
+            .FirstOrDefaultAsync(d => d.PublicId == id, ct);
     }
 
     public async Task UpdateAsync(Draft draft, CancellationToken ct)

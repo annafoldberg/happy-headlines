@@ -43,4 +43,9 @@ public class ArticleCache : IArticleCache
 
         await _cache.SetStringAsync($"article:{article.PublicId}", value, options, ct);
     }
+
+    public async Task RemoveAsync(Guid id, CancellationToken ct)
+    {
+        await _cache.RemoveAsync($"article:{id}", ct);
+    }
 }

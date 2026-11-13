@@ -26,6 +26,8 @@ public static class FeatureHubExtensions
             edgeUrl: options.EdgeUrl,
             sdkKey: options.SdkKey);
 
+        config.UsePolling(10);
+
         var featureHub = await config.NewContext().Build();
 
         services.AddSingleton<IClientContext>(featureHub);

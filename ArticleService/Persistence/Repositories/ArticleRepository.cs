@@ -25,21 +25,33 @@ public class ArticleRepository : IArticleRepository
         await context.SaveChangesAsync(ct);
     }
 
-    public async Task<IReadOnlyList<Article>> GetRecentAsync(Continent continent, DateTime fromUtc, CancellationToken ct)
+    public async Task<IReadOnlyList<Article>> GetRecentAsync(
+        Continent continent,
+        DateTime fromUtc,
+        DateTime updatedSinceUtc,
+        CancellationToken ct)
     {
         await using var context = _contextFactory.Create(continent);
 
-        return await context.Articles.Where(a => a.PublicationTimestampUtc >= fromUtc).ToListAsync(ct);
+        return await context.Articles
+            .AsNoTracking()
+            .Where(a =>
+                a.PublicationTimestampUtc >= fromUtc &&
+                (a.PublicationTimestampUtc >= updatedSinceUtc ||
+                 a.LastUpdatedTimestampUtc >= updatedSinceUtc))
+            .ToListAsync(ct);
     }
 
     public async Task<Article?> GetByPublicIdAsync(Continent continent, Guid id, CancellationToken ct)
     {
         await using var context = _contextFactory.Create(continent);
 
-        return await context.Articles.FirstOrDefaultAsync(a => a.PublicId == id, ct);
+        return await context.Articles
+            .AsNoTracking()
+            .FirstOrDefaultAsync(a => a.PublicId == id, ct);
     }
 
-    public async Task<IReadOnlyList<Article>> GetByDateAsync(Continent continent, DateOnly publicationDate, CancellationToken ct)
+    public async Task<Article?> GetRandomByDateAsync(Continent continent, DateOnly publicationDate, CancellationToken ct)
     {
         await using var context = _contextFactory.Create(continent);
 
@@ -47,10 +59,12 @@ public class ArticleRepository : IArticleRepository
         var end = start.AddDays(1);
 
         return await context.Articles
+            .AsNoTracking()
             .Where(a =>
                 a.PublicationTimestampUtc >= start && 
                 a.PublicationTimestampUtc < end)
-            .ToListAsync(ct);
+            .OrderBy(a => EF.Functions.Random())
+            .FirstOrDefaultAsync(ct);
     }
 
     public async Task UpdateAsync(Continent continent, Article article, CancellationToken ct)
