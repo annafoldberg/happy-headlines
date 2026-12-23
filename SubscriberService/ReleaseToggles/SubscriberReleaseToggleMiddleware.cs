@@ -15,11 +15,7 @@ public class SubscriberReleaseToggleMiddleware
 
     public async Task InvokeAsync(HttpContext context)
     {
-        var feature = _featureHub["SubscriberServiceEnabled"];
-
-        Console.WriteLine($"Feature enabled: {feature.IsEnabled}");
-
-        if (!feature.IsEnabled)
+        if (!_featureHub["SubscriberServiceEnabled"].IsEnabled)
         {
             context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
             return;
